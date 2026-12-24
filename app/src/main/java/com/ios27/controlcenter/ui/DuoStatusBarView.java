@@ -52,6 +52,16 @@ public class DuoStatusBarView extends View implements StatusBarStateMonitor.Stat
         this(context, true);
     }
 
+    public DuoStatusBarView(Context context, android.util.AttributeSet attrs) {
+        this(context, attrs, 0);
+    }
+
+    public DuoStatusBarView(Context context, android.util.AttributeSet attrs, int defStyleAttr) {
+        super(context, attrs, defStyleAttr);
+        mAutoSync = false;
+        initPaints();
+    }
+
     public DuoStatusBarView(Context context, boolean autoSync) {
         super(context);
         mAutoSync = autoSync;
