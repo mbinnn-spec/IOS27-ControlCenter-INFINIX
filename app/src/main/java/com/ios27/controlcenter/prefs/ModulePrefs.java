@@ -28,6 +28,11 @@ public final class ModulePrefs {
     public static final String KEY_SHOW_STATUS_SUBTITLE = "show_status_subtitle";
     public static final String KEY_HIDE_IOT_CARD = "hide_iot_card";
     public static final String KEY_IOS_ANIMATIONS = "ios_animations";
+    public static final String KEY_DUO_STATUS_BAR = "duo_status_bar";
+    public static final String KEY_DUO_DUAL_SIM = "duo_dual_sim";
+    public static final String KEY_DUO_INVERT_CENTER = "duo_invert_center";
+    public static final String KEY_DUO_CHARGING_COLORS = "duo_charging_colors";
+    public static final String KEY_DUO_SIZE_DP = "duo_size_dp";
 
     private static volatile SharedPreferences sPrefs;
 
@@ -92,6 +97,26 @@ public final class ModulePrefs {
 
     public static boolean isIosAnimationsEnabled() {
         return getBoolean(KEY_IOS_ANIMATIONS, true);
+    }
+
+    public static boolean isDuoStatusBarEnabled() {
+        return getBoolean(KEY_DUO_STATUS_BAR, true);
+    }
+
+    public static boolean isDuoDualSim() {
+        return getBoolean(KEY_DUO_DUAL_SIM, false);
+    }
+
+    public static boolean isDuoInvertCenter() {
+        return getBoolean(KEY_DUO_INVERT_CENTER, false);
+    }
+
+    public static boolean isDuoChargingColors() {
+        return getBoolean(KEY_DUO_CHARGING_COLORS, true);
+    }
+
+    public static int getDuoSizeDp() {
+        return clamp(getInt(KEY_DUO_SIZE_DP, 22), 16, 30);
     }
 
     private static boolean getBoolean(String key, boolean def) {

@@ -6,6 +6,7 @@ import com.ios27.controlcenter.hooks.AnimationHook;
 import com.ios27.controlcenter.hooks.ControlCenterHook;
 import com.ios27.controlcenter.hooks.HookHelper;
 import com.ios27.controlcenter.hooks.SliderHook;
+import com.ios27.controlcenter.hooks.StatusBarHook;
 import com.ios27.controlcenter.hooks.TileStyleHook;
 import com.ios27.controlcenter.prefs.ModulePrefs;
 
@@ -55,6 +56,12 @@ public class HookEntry extends XposedModule {
             AnimationHook.install(cl);
         } catch (Throwable t) {
             HookHelper.log("AnimationHook failed", t);
+        }
+
+        try {
+            StatusBarHook.install(cl);
+        } catch (Throwable t) {
+            HookHelper.log("StatusBarHook failed", t);
         }
     }
 }

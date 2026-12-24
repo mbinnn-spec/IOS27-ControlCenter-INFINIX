@@ -829,6 +829,244 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Duo Status Bar Container -->
+        <LinearLayout
+            android:id="@+id/section_duo_status_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="88dp"
+                android:layout_height="13dp"
+                android:layout_marginStart="14dp"
+                android:layout_marginBottom="-2dp"
+                android:background="@drawable/bg_nb_folder_tab_yellow" />
+
+            <LinearLayout
+                android:id="@+id/card_duo_status_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:id="@+id/badge_duo"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:padding="7dp">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_nb_bolt" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/jakarta_bold"
+                        android:includeFontPadding="false"
+                        android:letterSpacing="-0.015"
+                        android:text="Duo Status Bar"
+                        android:textColor="@color/nb_ink"
+                        android:textSize="15sp" />
+
+                    <FrameLayout
+                        android:id="@+id/duo_preview_box"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:gravity="center">
+
+                        <com.ios27.controlcenter.ui.DuoStatusBarView
+                            android:id="@+id/duo_preview_view"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_duo_enabled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/jakarta_bold"
+                        android:includeFontPadding="false"
+                        android:letterSpacing="-0.01"
+                        android:text="Enable Duo Status Bar"
+                        android:textColor="@color/nb_ink"
+                        android:textSize="13.5sp" />
+
+                    <com.ios27.controlcenter.ui.NbToggleView
+                        android:id="@+id/sw_duo_enabled"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_duo_dual_sim"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/jakarta_bold"
+                        android:includeFontPadding="false"
+                        android:letterSpacing="-0.01"
+                        android:text="Dual SIM Mode (Two SIM Dots)"
+                        android:textColor="@color/nb_ink"
+                        android:textSize="13.5sp" />
+
+                    <com.ios27.controlcenter.ui.NbToggleView
+                        android:id="@+id/sw_duo_dual_sim"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_duo_invert"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/jakarta_bold"
+                        android:includeFontPadding="false"
+                        android:letterSpacing="-0.01"
+                        android:text="Invert Center (Battery % Inside)"
+                        android:textColor="@color/nb_ink"
+                        android:textSize="13.5sp" />
+
+                    <com.ios27.controlcenter.ui.NbToggleView
+                        android:id="@+id/sw_duo_invert"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/row_duo_charging"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/jakarta_bold"
+                        android:includeFontPadding="false"
+                        android:letterSpacing="-0.01"
+                        android:text="Charging &amp; Low Battery Colors"
+                        android:textColor="@color/nb_ink"
+                        android:textSize="13.5sp" />
+
+                    <com.ios27.controlcenter.ui.NbToggleView
+                        android:id="@+id/sw_duo_charging"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/jakarta_bold"
+                        android:includeFontPadding="false"
+                        android:text="Indicator Size"
+                        android:textColor="@color/nb_ink"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        android:id="@+id/tv_duo_size_val"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jetbrains_bold"
+                        android:includeFontPadding="false"
+                        android:paddingStart="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="3dp"
+                        android:text="22dp"
+                        android:textColor="@color/nb_ink"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <com.ios27.controlcenter.ui.NbSeekBar
+                    android:id="@+id/sb_duo_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- Bottom Actions -->
         <LinearLayout
             android:layout_width="match_parent"

@@ -20,6 +20,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.ios27.controlcenter.prefs.ModulePrefs;
+import com.ios27.controlcenter.ui.DuoStatusBarView;
 import com.ios27.controlcenter.ui.NbBrutalDrawable;
 import com.ios27.controlcenter.ui.NbSeekBar;
 import com.ios27.controlcenter.ui.NbToggleView;
@@ -52,6 +53,11 @@ public class MainActivity extends AppCompatActivity {
     private NbSeekBar sbGlassOpacity, sbRimIntensity, sbBgDim;
     private TextView tvGlassOpacityVal, tvRimIntensityVal, tvBgDimVal;
     private NbToggleView swAmbientGlow, swIosHeader, swIosSliders, swIosMedia, swSubtitles, swHideIot, swIosAnimations;
+
+    private DuoStatusBarView duoPreviewView;
+    private NbToggleView swDuoEnabled, swDuoDualSim, swDuoInvert, swDuoCharging;
+    private NbSeekBar sbDuoSize;
+    private TextView tvDuoSizeVal;
 
     private Typeface tfBold;
     private Typeface tfMedium;
@@ -163,6 +169,14 @@ public class MainActivity extends AppCompatActivity {
         swSubtitles = findViewById(R.id.sw_subtitles);
         swHideIot = findViewById(R.id.sw_hide_iot);
         swIosAnimations = findViewById(R.id.sw_ios_animations);
+
+        duoPreviewView = findViewById(R.id.duo_preview_view);
+        swDuoEnabled = findViewById(R.id.sw_duo_enabled);
+        swDuoDualSim = findViewById(R.id.sw_duo_dual_sim);
+        swDuoInvert = findViewById(R.id.sw_duo_invert);
+        swDuoCharging = findViewById(R.id.sw_duo_charging);
+        sbDuoSize = findViewById(R.id.sb_duo_size);
+        tvDuoSizeVal = findViewById(R.id.tv_duo_size_val);
     }
 
     private void applyNeoBrutalistStyling() {
@@ -187,12 +201,15 @@ public class MainActivity extends AppCompatActivity {
         NbBrutalDrawable.apply(findViewById(R.id.card_grid_style), white, 16f, 2f, 4f, false);
         NbBrutalDrawable.apply(findViewById(R.id.card_appearance), white, 16f, 2f, 4f, false);
         NbBrutalDrawable.apply(findViewById(R.id.card_modules), white, 16f, 2f, 4f, false);
+        NbBrutalDrawable.apply(findViewById(R.id.card_duo_status_bar), white, 16f, 2f, 4f, false);
 
         // Section header icon badges
         NbBrutalDrawable.apply(findViewById(R.id.badge_master), yellow, 10f, 2f, 0f, false);
         NbBrutalDrawable.apply(findViewById(R.id.badge_grid), purple, 8f, 1.5f, 0f, false);
         NbBrutalDrawable.apply(findViewById(R.id.badge_sparkles), green, 8f, 1.5f, 0f, false);
         NbBrutalDrawable.apply(findViewById(R.id.badge_layers), pink, 8f, 1.5f, 0f, false);
+        NbBrutalDrawable.apply(findViewById(R.id.badge_duo), yellow, 8f, 1.5f, 0f, false);
+        NbBrutalDrawable.apply(findViewById(R.id.duo_preview_box), 0xFF141418, 10f, 1.5f, 0f, false);
 
         // Radio options (reserve 2dp shadow box consistently so selection never shifts layout)
         optHybridBg = NbBrutalDrawable.apply(optHybrid, white, 10f, 2f, 0f, 2f, false);
@@ -203,6 +220,7 @@ public class MainActivity extends AppCompatActivity {
         NbBrutalDrawable.apply(tvGlassOpacityVal, butter, 6f, 1.5f, 0f, false);
         NbBrutalDrawable.apply(tvRimIntensityVal, butter, 6f, 1.5f, 0f, false);
         NbBrutalDrawable.apply(tvBgDimVal, butter, 6f, 1.5f, 0f, false);
+        NbBrutalDrawable.apply(tvDuoSizeVal, butter, 6f, 1.5f, 0f, false);
 
         sbGlassOpacity.setRange(10, 95);
         sbGlassOpacity.setFillColor(green);
@@ -213,6 +231,9 @@ public class MainActivity extends AppCompatActivity {
         sbBgDim.setRange(0, 80);
         sbBgDim.setFillColor(purple);
 
+        sbDuoSize.setRange(16, 30);
+        sbDuoSize.setFillColor(yellow);
+
         // Module toggle rows
         int[] rowIds = {
                 R.id.row_ambient_glow,
@@ -221,7 +242,11 @@ public class MainActivity extends AppCompatActivity {
                 R.id.row_ios_media,
                 R.id.row_subtitles,
                 R.id.row_hide_iot,
-                R.id.row_ios_animations
+                R.id.row_ios_animations,
+                R.id.row_duo_enabled,
+                R.id.row_duo_dual_sim,
+                R.id.row_duo_invert,
+                R.id.row_duo_charging
         };
         for (int id : rowIds) {
             NbBrutalDrawable.apply(findViewById(id), white, 10f, 1.5f, 0f, false);
@@ -259,9 +284,31 @@ public class MainActivity extends AppCompatActivity {
             swSubtitles.setChecked(mPrefs.getBoolean(ModulePrefs.KEY_SHOW_STATUS_SUBTITLE, true));
             swHideIot.setChecked(mPrefs.getBoolean(ModulePrefs.KEY_HIDE_IOT_CARD, true));
             swIosAnimations.setChecked(mPrefs.getBoolean(ModulePrefs.KEY_IOS_ANIMATIONS, true));
+
+            swDuoEnabled.setChecked(mPrefs.getBoolean(ModulePrefs.KEY_DUO_STATUS_BAR, true));
+            swDuoDualSim.setChecked(mPrefs.getBoolean(ModulePrefs.KEY_DUO_DUAL_SIM, false));
+            swDuoInvert.setChecked(mPrefs.getBoolean(ModulePrefs.KEY_DUO_INVERT_CENTER, false));
+            swDuoCharging.setChecked(mPrefs.getBoolean(ModulePrefs.KEY_DUO_CHARGING_COLORS, true));
+            int duoSize = mPrefs.getInt(ModulePrefs.KEY_DUO_SIZE_DP, 22);
+            sbDuoSize.setValue(duoSize, false);
+            tvDuoSizeVal.setText(duoSize + "dp");
+            updateDuoPreview();
         } finally {
             mSyncingUi = false;
         }
+    }
+
+    private void updateDuoPreview() {
+        if (duoPreviewView == null) {
+            return;
+        }
+        boolean dual = swDuoDualSim.isChecked();
+        boolean invert = swDuoInvert.isChecked();
+        boolean chargingColors = swDuoCharging.isChecked();
+        int size = sbDuoSize.getValue();
+        duoPreviewView.setIconTint(0xFFFFFFFF);
+        duoPreviewView.setAlpha(swDuoEnabled.isChecked() ? 1.0f : 0.4f);
+        duoPreviewView.setPreviewConfig(74, false, true, 3, 4, 4, dual, invert, chargingColors, Math.max(24, size));
     }
 
     private void updateRadioSelection(int mode) {
@@ -336,6 +383,19 @@ public class MainActivity extends AppCompatActivity {
         bindModuleRow(R.id.row_hide_iot, swHideIot, ModulePrefs.KEY_HIDE_IOT_CARD);
         bindModuleRow(R.id.row_ios_animations, swIosAnimations, ModulePrefs.KEY_IOS_ANIMATIONS);
 
+        bindDuoRow(R.id.row_duo_enabled, swDuoEnabled, ModulePrefs.KEY_DUO_STATUS_BAR);
+        bindDuoRow(R.id.row_duo_dual_sim, swDuoDualSim, ModulePrefs.KEY_DUO_DUAL_SIM);
+        bindDuoRow(R.id.row_duo_invert, swDuoInvert, ModulePrefs.KEY_DUO_INVERT_CENTER);
+        bindDuoRow(R.id.row_duo_charging, swDuoCharging, ModulePrefs.KEY_DUO_CHARGING_COLORS);
+
+        sbDuoSize.setOnValueChangeListener((view, value, fromUser) -> {
+            tvDuoSizeVal.setText(value + "dp");
+            if (fromUser && !mSyncingUi) {
+                mPrefs.edit().putInt(ModulePrefs.KEY_DUO_SIZE_DP, value).apply();
+                updateDuoPreview();
+            }
+        });
+
         findViewById(R.id.btn_restart_systemui).setOnClickListener(v -> restartSystemUi());
 
         findViewById(R.id.btn_reset_defaults).setOnClickListener(v -> {
@@ -352,6 +412,11 @@ public class MainActivity extends AppCompatActivity {
                     .putBoolean(ModulePrefs.KEY_SHOW_STATUS_SUBTITLE, true)
                     .putBoolean(ModulePrefs.KEY_HIDE_IOT_CARD, true)
                     .putBoolean(ModulePrefs.KEY_IOS_ANIMATIONS, true)
+                    .putBoolean(ModulePrefs.KEY_DUO_STATUS_BAR, true)
+                    .putBoolean(ModulePrefs.KEY_DUO_DUAL_SIM, false)
+                    .putBoolean(ModulePrefs.KEY_DUO_INVERT_CENTER, false)
+                    .putBoolean(ModulePrefs.KEY_DUO_CHARGING_COLORS, true)
+                    .putInt(ModulePrefs.KEY_DUO_SIZE_DP, 22)
                     .apply();
             loadStateToUi();
             Toast.makeText(this, "Defaults restored", Toast.LENGTH_SHORT).show();
@@ -363,6 +428,16 @@ public class MainActivity extends AppCompatActivity {
         toggle.setOnCheckedChangeListener((view, isChecked) -> {
             if (!mSyncingUi) {
                 mPrefs.edit().putBoolean(prefKey, isChecked).apply();
+            }
+        });
+    }
+
+    private void bindDuoRow(int rowId, NbToggleView toggle, String prefKey) {
+        findViewById(rowId).setOnClickListener(v -> toggle.toggle());
+        toggle.setOnCheckedChangeListener((view, isChecked) -> {
+            if (!mSyncingUi) {
+                mPrefs.edit().putBoolean(prefKey, isChecked).apply();
+                updateDuoPreview();
             }
         });
     }
