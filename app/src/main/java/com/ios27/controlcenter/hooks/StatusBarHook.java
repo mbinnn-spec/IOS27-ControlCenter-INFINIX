@@ -5,7 +5,9 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 
 import com.ios27.controlcenter.prefs.ModulePrefs;
 import com.ios27.controlcenter.ui.DuoStatusBarView;
@@ -14,7 +16,7 @@ import java.util.ArrayList;
 
 /**
  * Replaces stock battery, Wi-Fi, and mobile signal icons in both the system status bar
- * (PhoneStatusBarView / KeyguardStatusBarView) and Control Center header with DuoStatusBarView.
+ * (PhoneStatusBarView) and Control Center header with DuoStatusBarView.
  */
 public final class StatusBarHook {
 
@@ -23,7 +25,6 @@ public final class StatusBarHook {
     private static final String CLS_STATUS_ICON_CONTAINER = "com.android.systemui.statusbar.phone.StatusIconContainer";
 
     private static final String TAG_DUO_VIEW = "ios27_duo_status_view";
-    private static final int TAG_LISTENER_ATTACHED = 0x7F0F2710;
 
     private StatusBarHook() {
     }
@@ -86,7 +87,7 @@ public final class StatusBarHook {
             StatusBarStateMonitor.getInstance().init(batteryView.getContext());
             if (!isInsideControlCenterHeader(batteryView) && batteryView.getParent() instanceof ViewGroup) {
                 ViewGroup parent = (ViewGroup) batteryView.getParent();
-                if (parent.findViewWithTag(TAG_DUO_VIEW) == null) {
+                if (!isStatusIconContainer(parent) && parent.findViewWithTag(TAG_DUO_VIEW) == null) {
                     injectIntoSystemIconsGroup(parent, batteryView);
                 }
             }
@@ -103,7 +104,6 @@ public final class StatusBarHook {
             if (!ModulePrefs.isEnabled() || !ModulePrefs.isDuoStatusBarEnabled()) {
                 return;
             }
-            ViewGroup container = (ViewGroup) chain.getThisObject();
             View child = (View) chain.getArg(0);
             if (shouldHideStatusIcon(child)) {
                 child.setVisibility(View.GONE);
@@ -118,22 +118,23 @@ public final class StatusBarHook {
 
         if (statusIcons instanceof ViewGroup) {
             hideReplacedIconsRecursive((ViewGroup) statusIcons);
-            attachHierarchyHider((ViewGroup) statusIcons);
         }
 
-        if (systemIcons instanceof ViewGroup) {
+        if (systemIcons instanceof ViewGroup && !isStatusIconContainer(systemIcons)) {
             injectIntoSystemIconsGroup((ViewGroup) systemIcons, batteryView);
         } else if (batteryView != null && batteryView.getParent() instanceof ViewGroup) {
-            injectIntoSystemIconsGroup((ViewGroup) batteryView.getParent(), batteryView);
+            ViewGroup parent = (ViewGroup) batteryView.getParent();
+            if (!isStatusIconContainer(parent)) {
+                injectIntoSystemIconsGroup(parent, batteryView);
+            }
         }
     }
 
     private static void injectIntoSystemIconsGroup(ViewGroup systemIcons, View batteryView) {
-        if (systemIcons == null) {
+        if (systemIcons == null || isStatusIconContainer(systemIcons)) {
             return;
         }
         hideReplacedIconsRecursive(systemIcons);
-        attachHierarchyHider(systemIcons);
 
         if (batteryView != null) {
             shrinkKeepAliveBattery(batteryView);
@@ -147,14 +148,7 @@ public final class StatusBarHook {
 
             float density = systemIcons.getResources().getDisplayMetrics().density;
             int margin = Math.round(3f * density);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-            lp.gravity = Gravity.CENTER_VERTICAL;
-            lp.setMarginStart(margin);
-            lp.setMarginEnd(margin);
-            duo.setLayoutParams(lp);
+            duo.setLayoutParams(buildLayoutParamsForParent(systemIcons, margin));
 
             int insertIdx = batteryView != null ? systemIcons.indexOfChild(batteryView) : -1;
             if (insertIdx >= 0) {
@@ -177,16 +171,18 @@ public final class StatusBarHook {
 
         if (statusContainer instanceof ViewGroup) {
             hideReplacedIconsRecursive((ViewGroup) statusContainer);
-            attachHierarchyHider((ViewGroup) statusContainer);
         }
         if (statusIcons instanceof ViewGroup) {
             hideReplacedIconsRecursive((ViewGroup) statusIcons);
-            attachHierarchyHider((ViewGroup) statusIcons);
         }
 
-        ViewGroup targetGroup = statusIcons instanceof ViewGroup
-                ? (ViewGroup) statusIcons
-                : (statusContainer instanceof ViewGroup ? (ViewGroup) statusContainer : null);
+        // Never add DuoStatusBarView directly into a StatusIconContainer (it casts children to StatusIconDisplayable).
+        ViewGroup targetGroup = null;
+        if (statusContainer instanceof ViewGroup && !isStatusIconContainer(statusContainer)) {
+            targetGroup = (ViewGroup) statusContainer;
+        } else if (statusIcons instanceof ViewGroup && !isStatusIconContainer(statusIcons)) {
+            targetGroup = (ViewGroup) statusIcons;
+        }
         if (targetGroup == null) {
             return;
         }
@@ -196,15 +192,8 @@ public final class StatusBarHook {
             duo = new DuoStatusBarView(targetGroup.getContext(), true);
             duo.setTag(TAG_DUO_VIEW);
             duo.setIconTint(Color.WHITE);
-            int margin = Math.round(4f * density);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-            lp.gravity = Gravity.CENTER_VERTICAL;
-            lp.setMarginStart(margin);
-            lp.setMarginEnd(margin);
-            duo.setLayoutParams(lp);
+            int margin = Math.round(7f * density);
+            duo.setLayoutParams(buildLayoutParamsForParent(targetGroup, margin));
             targetGroup.addView(duo);
         } else {
             duo.setIconTint(Color.WHITE);
@@ -212,19 +201,56 @@ public final class StatusBarHook {
         }
     }
 
+    private static ViewGroup.LayoutParams buildLayoutParamsForParent(ViewGroup parent, int marginPx) {
+        if (parent instanceof RelativeLayout) {
+            RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            lp.addRule(RelativeLayout.ALIGN_PARENT_END);
+            lp.addRule(RelativeLayout.CENTER_VERTICAL);
+            lp.setMarginEnd(marginPx);
+            return lp;
+        }
+        if (parent instanceof FrameLayout) {
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            lp.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+            lp.setMarginEnd(marginPx);
+            return lp;
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        lp.gravity = Gravity.CENTER_VERTICAL;
+        lp.setMarginStart(marginPx);
+        lp.setMarginEnd(marginPx);
+        return lp;
+    }
+
+    private static boolean isStatusIconContainer(View view) {
+        return view != null && view.getClass().getName().contains("StatusIconContainer");
+    }
+
     private static void shrinkKeepAliveBattery(View batteryView) {
-        // Keep BatteryMeterView VISIBLE at 1x1px alpha=0 so DarkIconDispatcher continues
-        // calling onDarkChanged(tint) on it.
-        batteryView.setAlpha(0f);
-        ViewGroup.LayoutParams lp = batteryView.getLayoutParams();
-        if (lp != null) {
-            lp.width = 1;
-            lp.height = 1;
-            if (lp instanceof ViewGroup.MarginLayoutParams) {
-                ((ViewGroup.MarginLayoutParams) lp).setMarginStart(0);
-                ((ViewGroup.MarginLayoutParams) lp).setMarginEnd(0);
+        try {
+            // Keep BatteryMeterView VISIBLE at 1x1px alpha=0 so DarkIconDispatcher continues
+            // calling onDarkChanged(tint) on it.
+            batteryView.setAlpha(0f);
+            ViewGroup.LayoutParams lp = batteryView.getLayoutParams();
+            if (lp != null) {
+                lp.width = 1;
+                lp.height = 1;
+                if (lp instanceof ViewGroup.MarginLayoutParams) {
+                    ((ViewGroup.MarginLayoutParams) lp).setMarginStart(0);
+                    ((ViewGroup.MarginLayoutParams) lp).setMarginEnd(0);
+                }
+                batteryView.setLayoutParams(lp);
             }
-            batteryView.setLayoutParams(lp);
+        } catch (Throwable ignored) {
         }
     }
 
@@ -251,30 +277,6 @@ public final class StatusBarHook {
             cur = cur.getParent();
         }
         return false;
-    }
-
-    private static void attachHierarchyHider(ViewGroup group) {
-        if (Boolean.TRUE.equals(group.getTag(TAG_LISTENER_ATTACHED))) {
-            return;
-        }
-        group.setTag(TAG_LISTENER_ATTACHED, Boolean.TRUE);
-        group.setOnHierarchyChangeListener(new ViewGroup.OnHierarchyChangeListener() {
-            @Override
-            public void onChildViewAdded(View parent, View child) {
-                if (!ModulePrefs.isEnabled() || !ModulePrefs.isDuoStatusBarEnabled()) {
-                    return;
-                }
-                if (shouldHideStatusIcon(child)) {
-                    child.setVisibility(View.GONE);
-                } else if (child instanceof ViewGroup) {
-                    hideReplacedIconsRecursive((ViewGroup) child);
-                }
-            }
-
-            @Override
-            public void onChildViewRemoved(View parent, View child) {
-            }
-        });
     }
 
     private static void hideReplacedIconsRecursive(ViewGroup group) {

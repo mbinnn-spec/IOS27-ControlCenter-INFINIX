@@ -136,10 +136,18 @@ public final class StatusBarStateMonitor {
             BroadcastReceiver receiver = new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent) {
-                    parseBatteryIntent(intent);
+                    try {
+                        parseBatteryIntent(intent);
+                    } catch (Throwable ignored) {
+                    }
                 }
             };
-            Intent sticky = ctx.registerReceiver(receiver, filter);
+            Intent sticky;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                sticky = ctx.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+            } else {
+                sticky = ctx.registerReceiver(receiver, filter);
+            }
             if (sticky != null) {
                 parseBatteryIntent(sticky);
             }
@@ -183,31 +191,40 @@ public final class StatusBarStateMonitor {
                 ConnectivityManager.NetworkCallback cb = new ConnectivityManager.NetworkCallback() {
                     @Override
                     public void onAvailable(Network network) {
-                        mWifiConnected = true;
-                        refreshWifiLevel(cm, wm, network);
-                        notifyListeners();
+                        try {
+                            mWifiConnected = true;
+                            refreshWifiLevel(cm, wm, network);
+                            notifyListeners();
+                        } catch (Throwable ignored) {
+                        }
                     }
 
                     @Override
                     public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) {
-                        mWifiConnected = true;
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && caps != null) {
-                            Object info = caps.getTransportInfo();
-                            if (info instanceof WifiInfo) {
-                                mWifiLevel = calculateWifiBars(wm, ((WifiInfo) info).getRssi());
-                                notifyListeners();
-                                return;
+                        try {
+                            mWifiConnected = true;
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && caps != null) {
+                                Object info = caps.getTransportInfo();
+                                if (info instanceof WifiInfo) {
+                                    mWifiLevel = calculateWifiBars(wm, ((WifiInfo) info).getRssi());
+                                    notifyListeners();
+                                    return;
+                                }
                             }
+                            refreshWifiLevel(cm, wm, network);
+                            notifyListeners();
+                        } catch (Throwable ignored) {
                         }
-                        refreshWifiLevel(cm, wm, network);
-                        notifyListeners();
                     }
 
                     @Override
                     public void onLost(Network network) {
-                        mWifiConnected = false;
-                        mWifiLevel = 0;
-                        notifyListeners();
+                        try {
+                            mWifiConnected = false;
+                            mWifiLevel = 0;
+                            notifyListeners();
+                        } catch (Throwable ignored) {
+                        }
                     }
                 };
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -221,12 +238,17 @@ public final class StatusBarStateMonitor {
             wifiFilter.addAction(WifiManager.RSSI_CHANGED_ACTION);
             wifiFilter.addAction(WifiManager.WIFI_STATE_CHANGED_ACTION);
             wifiFilter.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
-            ctx.registerReceiver(new BroadcastReceiver() {
+            BroadcastReceiver wifiReceiver = new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent) {
                     refreshWifiFromManager(cm, wm);
                 }
-            }, wifiFilter);
+            };
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ctx.registerReceiver(wifiReceiver, wifiFilter, Context.RECEIVER_EXPORTED);
+            } else {
+                ctx.registerReceiver(wifiReceiver, wifiFilter);
+            }
 
             refreshWifiFromManager(cm, wm);
         } catch (Throwable t) {

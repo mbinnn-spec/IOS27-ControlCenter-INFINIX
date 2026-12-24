@@ -177,6 +177,13 @@ public class DuoStatusBarView extends View implements StatusBarStateMonitor.Stat
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        try {
+            drawContent(canvas);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void drawContent(Canvas canvas) {
         int w = getWidth();
         int h = getHeight();
         if (w <= 0 || h <= 0) {
