@@ -375,6 +375,10 @@ public final class ControlCenterHook {
                 statusIcons.setLayoutParams(iconLp);
             }
         }
+
+        if (ModulePrefs.isDuoStatusBarEnabled()) {
+            StatusBarHook.applyToControlCenterHeader(header, statusContainer, statusIcons, density);
+        }
     }
 
     private static void clearRelativeVerticalRules(RelativeLayout.LayoutParams lp) {
